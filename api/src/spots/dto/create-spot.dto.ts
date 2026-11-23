@@ -40,8 +40,5 @@ export class CreateSpotDto {
   @Min(1)
   categoryId: number;
 
-  // TEMPORARY: replaced by the logged-in user's id in the auth lesson
-  @IsInt()
-  @Min(1)
-  createdById: number;
+  
 }
