@@ -1,31 +1,52 @@
-import SpotCard from './components/SpotCard'
-import  { sampleSpots } from './sampleData'
 import { useState } from 'react'
+import SpotCard from './components/SpotCard'
+import SpotFilters from './components/SpotFilters'
+import { sampleCategories, sampleSpots } from './sampleData'
 
 function App() {
   const [search, setSearch] = useState('')
+  const [categoryId, setCategoryId] = useState('')
 
   const visibleSpots = sampleSpots.filter((spot) => {
     const text = `${spot.name} ${spot.description ?? ''}`.toLowerCase()
-    return text.includes(search.trim().toLowerCase())
+    const matchesSearch = text.includes(search.trim().toLowerCase())
+    const matchesCategory =
+      categoryId === '' || spot.categoryId === Number(categoryId)
+    return matchesSearch && matchesCategory
   })
+
+  function handleClear() {
+    setSearch('')
+    setCategoryId('')
+  }
 
   return (
     <main className="page">
       <h1>Field Trip Spot Logger</h1>
       <p className="subtitle">Places worth the walk</p>
-      <input
-        type="search"
-        placeholder="Search by name or description"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
+
+      <SpotFilters
+        search={search}
+        onSearchChange={setSearch}
+        categoryId={categoryId}
+        onCategoryChange={setCategoryId}
+        categories={sampleCategories}
+        onClear={handleClear}
       />
 
-      <div className="spot-list">
-        {visibleSpots.map((spot) => (
-          <SpotCard key={spot.id} spot={spot} />
-        ))}
-      </div>
+      <p className="result-count">
+        Showing {visibleSpots.length} of {sampleSpots.length} spots
+      </p>
+
+      {visibleSpots.length === 0 ? (
+        <p className="empty">No spots match your filters.</p>
+      ) : (
+        <div className="spot-list">
+          {visibleSpots.map((spot) => (
+            <SpotCard key={spot.id} spot={spot} />
+          ))}
+        </div>
+      )}
     </main>
   )
 }

@@ -52,3 +52,38 @@ body {
   font-size: 0.85rem;
   font-family: ui-monospace, monospace;
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.filters input,
+.filters select,
+.filters button {
+  font: inherit;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #bcccdc;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.filters input {
+  flex: 1 1 220px;
+}
+
+.filters button {
+  cursor: pointer;
+}
+
+.result-count {
+  color: #52606d;
+  font-size: 0.9rem;
+}
+
+.empty {
+  padding: 2rem 0;
+  color: #52606d;
+}
