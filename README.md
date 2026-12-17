@@ -312,3 +312,19 @@ A full run logs in three times, so wait about a minute between runs to stay unde
 | bcrypt fails to load | Install script blocked | `npm install-scripts approve bcrypt` and reinstall, or use `bcryptjs` |
 | Seed stops with `SEED_PASSWORD is not set` | Missing `.env` line | Add `SEED_PASSWORD` to `api/.env` (see [Getting the values](#getting-the-values)) |
 | Seeded login returns 401 | Typo in the password, or `SEED_PASSWORD` was changed after the accounts were created | Use the exact value you seeded with, or apply the seed change described under "Changing it later" and re-seed |
+
+## Running the frontend
+
+The React app lives in `web/` and talks to the API over HTTP.
+
+1. Start the API first (`cd api && npm run start:dev`).
+2. In another terminal:
+   ```bash
+   cd web
+   npm install
+   cp .env.example .env
+   npm run dev
+   ```
+3. Open `http://localhost:5173`.
+
+`VITE_API_URL` in `web/.env` points at the API (default `http://localhost:3000`). Variables starting with `VITE_` are visible in the browser, so never put secrets in them.
