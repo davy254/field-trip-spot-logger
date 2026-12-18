@@ -126,7 +126,7 @@ function App() {
           {spots.length === 0 ? (
             <p className="empty">No spots match your filters.</p>
           ) : (
-            <div className="spot-list">
+            <div className={`spot-list${isUpdating ? ' is-updating' : ''}`}>
               {spots.map((spot) => (
                 <SpotCard key={spot.id} spot={spot} />
               ))}
