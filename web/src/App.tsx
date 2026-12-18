@@ -1,70 +1,107 @@
 import { useEffect, useState } from 'react'
 import { fetchCategories, fetchSpots } from './api/spots'
+import Pagination from './components/Pagination'
 import SpotCard from './components/SpotCard'
 import SpotFilters from './components/SpotFilters'
-import type { Category, Spot } from './types'
+import { useDebouncedValue } from './hooks/useDebouncedValue'
+import type { Category, PaginatedResponse, Spot } from './types'
+
+const PAGE_SIZE = 9
+
+interface SpotsResult {
+  key: string
+  data: PaginatedResponse<Spot> | null
+  error: string | null
+}
 
 function App() {
-  const [spots, setSpots] = useState<Spot[]>([])
   const [categories, setCategories] = useState<Category[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [result, setResult] = useState<SpotsResult | null>(null)
   const [attempt, setAttempt] = useState(0)
 
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState('')
+  const [page, setPage] = useState(1)
+
+  const debouncedSearch = useDebouncedValue(search.trim(), 300)
+
+  // Identifies "the request we need right now"
+  const requestKey = JSON.stringify([debouncedSearch, categoryId, page, attempt])
+
+  // We only have usable results if they belong to the current request
+  const current = result?.key === requestKey ? result : null
+  const isLoading = current === null
+  const error = current?.error ?? null
+  const spots = current?.data?.data ?? []
+  const meta = current?.data?.meta ?? null
 
   useEffect(() => {
     const controller = new AbortController()
 
-    async function load() {
-      try {
-        const [spotsResponse, categoriesResponse] = await Promise.all([
-          fetchSpots(controller.signal),
-          fetchCategories(controller.signal),
-        ])
-        setSpots(spotsResponse.data)
-        setCategories(categoriesResponse)
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          return // we cancelled it ourselves, nothing to show
-        }
-        setError(err instanceof Error ? err.message : 'Something went wrong')
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    load()
+    fetchCategories(controller.signal)
+      .then(setCategories)
+      .catch(() => {
+        // If this fails the dropdown stays empty; the spot list shows the real error
+      })
 
     return () => controller.abort()
-  }, [attempt])
+  }, [])
 
-  function handleRetry() {
-    setError(null)
-    setIsLoading(true)
-    setAttempt((current) => current + 1)
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetchSpots(
+      { search: debouncedSearch, categoryId, page, limit: PAGE_SIZE },
+      controller.signal,
+    )
+      .then((data) => setResult({ key: requestKey, data, error: null }))
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return
+        }
+        setResult({
+          key: requestKey,
+          data: null,
+          error: err instanceof Error ? err.message : 'Something went wrong',
+        })
+      })
+
+    return () => controller.abort()
+  }, [debouncedSearch, categoryId, page, requestKey])
+
+  function handleSearchChange(value: string) {
+    setSearch(value)
+    setPage(1)
   }
 
-  const visibleSpots = spots.filter((spot) => {
-    const text = `${spot.name} ${spot.description ?? ''}`.toLowerCase()
-    const matchesSearch = text.includes(search.trim().toLowerCase())
-    const matchesCategory =
-      categoryId === '' || spot.categoryId === Number(categoryId)
-    return matchesSearch && matchesCategory
-  })
+  function handleCategoryChange(value: string) {
+    setCategoryId(value)
+    setPage(1)
+  }
 
   function handleClear() {
     setSearch('')
     setCategoryId('')
+    setPage(1)
+  }
+
+  function handleRetry() {
+    setAttempt((current) => current + 1)
   }
 
   return (
     <main className="page">
       <h1>Field Trip Spot Logger</h1>
       <p className="subtitle">Places worth the walk</p>
+
+      <SpotFilters
+        search={search}
+        onSearchChange={handleSearchChange}
+        categoryId={categoryId}
+        onCategoryChange={handleCategoryChange}
+        categories={categories}
+        onClear={handleClear}
+      />
 
       {isLoading && <p className="status">Loading spots…</p>}
 
@@ -77,30 +114,27 @@ function App() {
         </div>
       )}
 
-      {!isLoading && !error && (
+      {!isLoading && !error && meta && (
         <>
-          <SpotFilters
-            search={search}
-            onSearchChange={setSearch}
-            categoryId={categoryId}
-            onCategoryChange={setCategoryId}
-            categories={categories}
-            onClear={handleClear}
-          />
-
           <p className="result-count">
-            Showing {visibleSpots.length} of {spots.length} spots
+            Showing {spots.length} of {meta.total} spots
           </p>
 
-          {visibleSpots.length === 0 ? (
+          {spots.length === 0 ? (
             <p className="empty">No spots match your filters.</p>
           ) : (
             <div className="spot-list">
-              {visibleSpots.map((spot) => (
+              {spots.map((spot) => (
                 <SpotCard key={spot.id} spot={spot} />
               ))}
             </div>
           )}
+
+          <Pagination
+            page={meta.page}
+            totalPages={meta.totalPages}
+            onPageChange={setPage}
+          />
         </>
       )}
     </main>
