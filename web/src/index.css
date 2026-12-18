@@ -109,3 +109,25 @@ body {
   background: #fff;
   cursor: pointer;
 }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.pagination button {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #bcccdc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
