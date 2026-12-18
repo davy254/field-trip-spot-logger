@@ -26,3 +26,14 @@ export interface PaginatedResponse<T> {
   data: T[]
   meta: PaginationMeta
 }
+
+export type Role = 'EXPLORER' | 'ADMIN'
+
+export interface User {
+  id: number
+  email: string
+  name: string
+  role: Role
+}
+
+export type AuthMode = 'login' | 'register'
