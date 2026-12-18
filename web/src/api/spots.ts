@@ -1,8 +1,21 @@
 import type { Category, PaginatedResponse, Spot } from '../types'
 import { apiGet } from './client'
 
-export function fetchSpots(signal?: AbortSignal) {
-  return apiGet<PaginatedResponse<Spot>>('/spots?limit=100', signal)
+export interface SpotQuery {
+  search?: string
+  categoryId?: string
+  page?: number
+  limit?: number
+}
+
+export function fetchSpots(query: SpotQuery = {}, signal?: AbortSignal) {
+  const params = new URLSearchParams()
+  if (query.search) params.set('search', query.search)
+  if (query.categoryId) params.set('categoryId', query.categoryId)
+  params.set('page', String(query.page ?? 1))
+  params.set('limit', String(query.limit ?? 9))
+
+  return apiGet<PaginatedResponse<Spot>>(`/spots?${params.toString()}`, signal)
 }
 
 export function fetchCategories(signal?: AbortSignal) {
