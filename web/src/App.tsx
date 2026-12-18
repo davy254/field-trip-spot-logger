@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { fetchCategories, fetchSpots } from './api/spots'
+import { useAuth } from './auth/useAuth'
+import AuthBar from './components/AuthBar'
+import AuthForm from './components/AuthForm'
 import Pagination from './components/Pagination'
 import SpotCard from './components/SpotCard'
 import SpotFilters from './components/SpotFilters'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
-import type { Category, PaginatedResponse, Spot } from './types'
+import type { AuthMode, Category, PaginatedResponse, Spot } from './types'
 
 const PAGE_SIZE = 9
 
@@ -14,6 +17,9 @@ interface RequestOutcome {
 }
 
 function App() {
+  const { user } = useAuth()
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null)
+
   const [categories, setCategories] = useState<Category[]>([])
   const [lastData, setLastData] = useState<PaginatedResponse<Spot> | null>(null)
   const [outcome, setOutcome] = useState<RequestOutcome | null>(null)
@@ -88,13 +94,30 @@ function App() {
   }
 
   function handleRetry() {
-    setAttempt((current) => current + 1)
+    setAttempt((count) => count + 1)
   }
 
   return (
     <main className="page">
-      <h1>Field Trip Spot Logger</h1>
-      <p className="subtitle">Places worth the walk</p>
+      <header className="app-header">
+        <div>
+          <h1>Field Trip Spot Logger</h1>
+          <p className="subtitle">Places worth the walk</p>
+        </div>
+        <AuthBar
+          onLoginClick={() => setAuthMode('login')}
+          onRegisterClick={() => setAuthMode('register')}
+        />
+      </header>
+
+      {!user && authMode && (
+        <AuthForm
+          key={authMode}
+          mode={authMode}
+          onModeChange={setAuthMode}
+          onClose={() => setAuthMode(null)}
+        />
+      )}
 
       <SpotFilters
         search={search}

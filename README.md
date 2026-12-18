@@ -328,3 +328,9 @@ The React app lives in `web/` and talks to the API over HTTP.
 3. Open `http://localhost:5173`.
 
 `VITE_API_URL` in `web/.env` points at the API (default `http://localhost:3000`). Variables starting with `VITE_` are visible in the browser, so never put secrets in them.
+
+### Signing in
+
+After seeding the database you can log in with the seeded accounts (`explorer@spotlogger.test` or `admin@spotlogger.test`, using the `SEED_PASSWORD` from `api/.env`), or register a new account. Registration always creates an `EXPLORER`.
+
+The access token is stored in `localStorage` so the session survives a refresh, and it is sent as `Authorization: Bearer <token>` on every request. Tokens expire after 1 hour, after which the app logs the user out automatically. `localStorage` is readable by any script on the page, which is an accepted trade-off for this project; avoid adding untrusted scripts.
