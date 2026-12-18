@@ -11,9 +11,8 @@ import type { AuthMode, Category, PaginatedResponse, Spot } from './types'
 
 const PAGE_SIZE = 9
 
-interface SpotsResult {
+interface RequestOutcome {
   key: string
-  data: PaginatedResponse<Spot> | null
   error: string | null
 }
 
@@ -22,7 +21,8 @@ function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
 
   const [categories, setCategories] = useState<Category[]>([])
-  const [result, setResult] = useState<SpotsResult | null>(null)
+  const [lastData, setLastData] = useState<PaginatedResponse<Spot> | null>(null)
+  const [outcome, setOutcome] = useState<RequestOutcome | null>(null)
   const [attempt, setAttempt] = useState(0)
 
   const [search, setSearch] = useState('')
@@ -33,11 +33,13 @@ function App() {
 
   const requestKey = JSON.stringify([debouncedSearch, categoryId, page, attempt])
 
-  const current = result?.key === requestKey ? result : null
-  const isLoading = current === null
-  const error = current?.error ?? null
-  const spots = current?.data?.data ?? []
-  const meta = current?.data?.meta ?? null
+  const isFetching = outcome?.key !== requestKey
+  const error = outcome?.key === requestKey ? outcome.error : null
+  const isInitialLoading = isFetching && lastData === null
+  const isUpdating = isFetching && lastData !== null
+
+  const spots = lastData?.data ?? []
+  const meta = lastData?.meta ?? null
 
   useEffect(() => {
     const controller = new AbortController()
@@ -58,14 +60,16 @@ function App() {
       { search: debouncedSearch, categoryId, page, limit: PAGE_SIZE },
       controller.signal,
     )
-      .then((data) => setResult({ key: requestKey, data, error: null }))
+      .then((data) => {
+        setLastData(data)
+        setOutcome({ key: requestKey, error: null })
+      })
       .catch((err) => {
         if (err instanceof DOMException && err.name === 'AbortError') {
           return
         }
-        setResult({
+        setOutcome({
           key: requestKey,
-          data: null,
           error: err instanceof Error ? err.message : 'Something went wrong',
         })
       })
@@ -124,7 +128,7 @@ function App() {
         onClear={handleClear}
       />
 
-      {isLoading && <p className="status">Loading spots…</p>}
+      {isInitialLoading && <p className="status">Loading spots…</p>}
 
       {error && (
         <div className="status error" role="alert">
@@ -135,16 +139,17 @@ function App() {
         </div>
       )}
 
-      {!isLoading && !error && meta && (
+      {!isInitialLoading && !error && meta && (
         <>
           <p className="result-count">
             Showing {spots.length} of {meta.total} spots
+            {isUpdating && <span className="updating"> · Updating…</span>}
           </p>
 
           {spots.length === 0 ? (
             <p className="empty">No spots match your filters.</p>
           ) : (
-            <div className="spot-list">
+            <div className={`spot-list${isUpdating ? ' is-updating' : ''}`}>
               {spots.map((spot) => (
                 <SpotCard key={spot.id} spot={spot} />
               ))}
