@@ -2,9 +2,17 @@ import type { Spot } from '../types'
 
 interface SpotCardProps {
   spot: Spot
+  canDelete?: boolean
+  isDeleting?: boolean
+  onDelete?: (spot: Spot) => void
 }
 
-function SpotCard({ spot }: SpotCardProps) {
+function SpotCard({ 
+  spot ,
+  canDelete = false,
+  isDeleting = false,
+  onDelete,
+}: SpotCardProps) {
   return (
     <article className="spot-card">
       <h2>{spot.name}</h2>
@@ -13,6 +21,16 @@ function SpotCard({ spot }: SpotCardProps) {
       <p className="coords">
         {spot.latitude.toFixed(4)}, {spot.longitude.toFixed(4)}
       </p>
+      {canDelete && onDelete && (
+        <button
+          type="button"
+          className="danger"
+          disabled={isDeleting}
+          onClick={() => onDelete(spot)}
+        >
+          {isDeleting ? 'Deleting…' : 'Delete'}
+        </button>
+      )}
     </article>
   )
 }
