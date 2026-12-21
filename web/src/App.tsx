@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
-import { fetchCategories, fetchSpots } from './api/spots'
+import { describeError } from './api/errors'
+import { deleteSpot, fetchCategories, fetchSpots } from './api/spots'
+import { canModifySpot } from './auth/permissions'
 import { useAuth } from './auth/useAuth'
+import AddSpotSection from './components/AddSpotSection'
 import AuthBar from './components/AuthBar'
 import AuthForm from './components/AuthForm'
 import Pagination from './components/Pagination'
@@ -28,6 +31,10 @@ function App() {
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [page, setPage] = useState(1)
+
+  const [notice, setNotice] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
 
@@ -93,8 +100,40 @@ function App() {
     setPage(1)
   }
 
-  function handleRetry() {
+  // Changing the key makes the effect above fetch again
+  function reload() {
     setAttempt((count) => count + 1)
+  }
+
+  function handleSpotCreated(spot: Spot) {
+    setActionError(null)
+    setNotice(`Added “${spot.name}”. New spots appear at the end of the list.`)
+    reload()
+  }
+
+  async function handleDeleteSpot(spot: Spot) {
+    const confirmed = window.confirm(
+      `Delete “${spot.name}”? Its visits will be deleted too.`,
+    )
+    if (!confirmed) return
+
+    setActionError(null)
+    setNotice(null)
+    setDeletingId(spot.id)
+
+    try {
+      await deleteSpot(spot.id)
+      setNotice(`Deleted “${spot.name}”.`)
+      // Removing the only spot on the last page would leave an empty page
+      if (spots.length === 1 && page > 1) {
+        setPage(page - 1)
+      }
+      reload()
+    } catch (err) {
+      setActionError(describeError(err))
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   return (
@@ -119,6 +158,25 @@ function App() {
         />
       )}
 
+      {user && (
+        <AddSpotSection categories={categories} onCreated={handleSpotCreated} />
+      )}
+
+      {notice && (
+        <p className="notice" role="status">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice(null)}>
+            Dismiss
+          </button>
+        </p>
+      )}
+
+      {actionError && (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      )}
+
       <SpotFilters
         search={search}
         onSearchChange={handleSearchChange}
@@ -133,7 +191,7 @@ function App() {
       {error && (
         <div className="status error" role="alert">
           <p>Could not load spots: {error}</p>
-          <button type="button" onClick={handleRetry}>
+          <button type="button" onClick={reload}>
             Try again
           </button>
         </div>
@@ -151,7 +209,13 @@ function App() {
           ) : (
             <div className={`spot-list${isUpdating ? ' is-updating' : ''}`}>
               {spots.map((spot) => (
-                <SpotCard key={spot.id} spot={spot} />
+                <SpotCard
+                  key={spot.id}
+                  spot={spot}
+                  canDelete={canModifySpot(user, spot)}
+                  isDeleting={deletingId === spot.id}
+                  onDelete={handleDeleteSpot}
+                />
               ))}
             </div>
           )}

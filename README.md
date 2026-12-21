@@ -334,3 +334,7 @@ The React app lives in `web/` and talks to the API over HTTP.
 After seeding the database you can log in with the seeded accounts (`explorer@spotlogger.test` or `admin@spotlogger.test`, using the `SEED_PASSWORD` from `api/.env`), or register a new account. Registration always creates an `EXPLORER`.
 
 The access token is stored in `localStorage` so the session survives a refresh, and it is sent as `Authorization: Bearer <token>` on every request. Tokens expire after 1 hour, after which the app logs the user out automatically. `localStorage` is readable by any script on the page, which is an accepted trade-off for this project; avoid adding untrusted scripts.
+
+### Adding and deleting spots
+
+Logged-in users get an **Add a spot** button. The form can fill in coordinates from the browser's location (the browser asks permission, and this works on `localhost` and HTTPS only). A spot can be deleted by its creator or by an admin. The UI hides the Delete button from everyone else, but the API enforces the rule regardless.

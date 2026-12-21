@@ -1,11 +1,19 @@
 import type { Category, PaginatedResponse, Spot } from '../types'
-import { apiGet } from './client'
+import { apiGet, request } from './client'
 
 export interface SpotQuery {
   search?: string
   categoryId?: string
   page?: number
   limit?: number
+}
+
+export interface NewSpot {
+  name: string
+  description?: string
+  latitude: number
+  longitude: number
+  categoryId: number
 }
 
 export function fetchSpots(query: SpotQuery = {}, signal?: AbortSignal) {
@@ -20,4 +28,12 @@ export function fetchSpots(query: SpotQuery = {}, signal?: AbortSignal) {
 
 export function fetchCategories(signal?: AbortSignal) {
   return apiGet<Category[]>('/categories', signal)
+}
+
+export function createSpot(input: NewSpot) {
+  return request<Spot>('/spots', { method: 'POST', body: input })
+}
+
+export function deleteSpot(id: number) {
+  return request<Spot>(`/spots/${id}`, { method: 'DELETE' })
 }
