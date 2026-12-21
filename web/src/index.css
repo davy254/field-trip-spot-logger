@@ -242,3 +242,76 @@ body {
 .muted {
   color: #52606d;
 }
+.add-spot {
+  font: inherit;
+  margin: 0.5rem 0;
+  padding: 0.45rem 1rem;
+  border: 1px solid #1b5e20;
+  border-radius: 8px;
+  background: #fff;
+  color: #1b5e20;
+  cursor: pointer;
+}
+
+.field textarea,
+.field select {
+  font: inherit;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #bcccdc;
+  border-radius: 8px;
+}
+
+.field textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #52606d;
+}
+
+.spot-card button.danger {
+  font: inherit;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #c53030;
+  border-radius: 8px;
+  background: #fff;
+  color: #c53030;
+  cursor: pointer;
+}
+
+.spot-card button.danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  color: #1b5e20;
+  background: #e3f1e6;
+  border: 1px solid #b7dfc0;
+  border-radius: 8px;
+}
+
+.notice button {
+  font: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
