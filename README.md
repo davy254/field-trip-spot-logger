@@ -337,7 +337,7 @@ The access token is stored in `localStorage` so the session survives a refresh, 
 
 ### Adding, editing and deleting spots
 
-Logged-in users get an **Add a spot** button. The form can fill in coordinates from the browser's location (the browser asks permission, and this works on `localhost` and HTTPS only).A spot can be edited or deleted by its creator or by an admin. The UI hides the **Edit** and **Delete** buttons from everyone else, but the API enforces the rule regardless.
+Logged-in users get an **Add a spot** button. Coordinates can be entered manually, filled from the browser's GPS via **Use my location** (works on `localhost` and HTTPS only), or selected directly by clicking **Pick on map** and clicking anywhere on the map. A spot can be edited or deleted by its creator or by an admin. The UI hides the **Edit** and **Delete** buttons from everyone else, but the API enforces the rule regardless.
 
 ### Spot details and visits
 
