@@ -1,5 +1,3 @@
-import SpotsMap from './components/SpotsMap'
-import { useMapSpots } from './hooks/useMapSpots'
 import { useEffect, useState } from 'react'
 import { describeError } from './api/errors'
 import { deleteSpot, fetchCategories, fetchSpots } from './api/spots'
@@ -10,10 +8,12 @@ import AuthBar from './components/AuthBar'
 import AuthForm from './components/AuthForm'
 import Pagination from './components/Pagination'
 import SpotCard from './components/SpotCard'
-import SpotFilters from './components/SpotFilters'
-import { useDebouncedValue } from './hooks/useDebouncedValue'
-import type { AuthMode, Category, PaginatedResponse, Spot } from './types'
 import SpotDetailsDialog from './components/SpotDetailsDialog'
+import SpotFilters from './components/SpotFilters'
+import SpotsMap, { type PickedCoords } from './components/SpotsMap'
+import { useDebouncedValue } from './hooks/useDebouncedValue'
+import { useMapSpots } from './hooks/useMapSpots'
+import type { AuthMode, Category, PaginatedResponse, Spot } from './types'
 
 const PAGE_SIZE = 9
 
@@ -38,11 +38,14 @@ function App() {
   const [notice, setNotice] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [selectedSpotId, setSelectedSpotId] = useState<number | null>(null)
+
+  const [isPickingLocation, setIsPickingLocation] = useState(false)
+  const [pickedLocation, setPickedLocation] = useState<PickedCoords | null>(null)
 
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
 
   const requestKey = JSON.stringify([debouncedSearch, categoryId, page, attempt])
-
   const mapData = useMapSpots(debouncedSearch, categoryId, attempt)
 
   const isFetching = outcome?.key !== requestKey
@@ -52,8 +55,6 @@ function App() {
 
   const spots = lastData?.data ?? []
   const meta = lastData?.meta ?? null
-
-  const [selectedSpotId, setSelectedSpotId] = useState<number | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -107,9 +108,13 @@ function App() {
     setPage(1)
   }
 
-  // Changing the key makes the effect above fetch again
   function reload() {
     setAttempt((count) => count + 1)
+  }
+
+  function resetPickLocation() {
+    setIsPickingLocation(false)
+    setPickedLocation(null)
   }
 
   function handleSpotCreated(spot: Spot) {
@@ -119,10 +124,10 @@ function App() {
   }
 
   function handleSpotUpdated(spot: Spot) {
-  setActionError(null)
-  setNotice(`Updated “${spot.name}”.`)
-  reload()
-}
+    setActionError(null)
+    setNotice(`Updated “${spot.name}”.`)
+    reload()
+  }
 
   async function handleDeleteSpot(spot: Spot) {
     const confirmed = window.confirm(
@@ -137,7 +142,6 @@ function App() {
     try {
       await deleteSpot(spot.id)
       setNotice(`Deleted “${spot.name}”.`)
-      // Removing the only spot on the last page would leave an empty page
       if (spots.length === 1 && page > 1) {
         setPage(page - 1)
       }
@@ -172,7 +176,14 @@ function App() {
       )}
 
       {user && (
-        <AddSpotSection categories={categories} onCreated={handleSpotCreated} />
+        <AddSpotSection
+          categories={categories}
+          pickedLocation={pickedLocation}
+          isPickingLocation={isPickingLocation}
+          onTogglePickLocation={() => setIsPickingLocation((prev) => !prev)}
+          onResetPickLocation={resetPickLocation}
+          onCreated={handleSpotCreated}
+        />
       )}
 
       {notice && (
@@ -203,6 +214,12 @@ function App() {
         <SpotsMap
           spots={mapData.spots}
           onViewDetails={(spot) => setSelectedSpotId(spot.id)}
+          isPicking={Boolean(user) && isPickingLocation}
+          pickedLocation={user ? pickedLocation : null}
+          onPickLocation={(coords) => {
+            setPickedLocation(coords)
+            setIsPickingLocation(false)
+          }}
         />
 
         {mapData.error && (
@@ -251,9 +268,8 @@ function App() {
                   onUpdated={handleSpotUpdated}
                   onDelete={handleDeleteSpot}
                   onViewDetails={(s) => setSelectedSpotId(s.id)}
-
                 />
-                ))}
+              ))}
             </div>
           )}
 
@@ -263,7 +279,6 @@ function App() {
             onPageChange={setPage}
           />
         </>
-        
       )}
 
       {selectedSpotId !== null && (
