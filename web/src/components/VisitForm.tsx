@@ -1,16 +1,21 @@
 import { useState, type FormEvent } from 'react'
 import { describeError } from '../api/errors'
-import { createVisit } from '../api/visits'
+import { createVisit, updateVisit } from '../api/visits'
+import type { Visit } from '../types'
 import { StarRatingInput } from './StarRating'
 
 interface VisitFormProps {
   spotId: number
-  onLogged: () => void
+  visit?: Visit
+  onSaved: () => void
+  onCancel?: () => void
 }
 
-function VisitForm({ spotId, onLogged }: VisitFormProps) {
-  const [rating, setRating] = useState(0)
-  const [note, setNote] = useState('')
+function VisitForm({ spotId, visit, onSaved, onCancel }: VisitFormProps) {
+  const isEditing = visit !== undefined
+
+  const [rating, setRating] = useState(visit?.rating ?? 0)
+  const [note, setNote] = useState(visit?.note ?? '')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -25,9 +30,19 @@ function VisitForm({ spotId, onLogged }: VisitFormProps) {
     setError(null)
     setIsSubmitting(true)
 
+    const trimmedNote = note.trim()
+    const payload = {
+      rating,
+      note: trimmedNote === '' ? (isEditing ? null : undefined) : trimmedNote,
+    }
+
     try {
-      await createVisit(spotId, { rating, note: note.trim() || undefined })
-      onLogged()
+      if (isEditing) {
+        await updateVisit(visit.id, payload)
+      } else {
+        await createVisit(spotId, payload)
+      }
+      onSaved()
     } catch (err) {
       setError(describeError(err))
       setIsSubmitting(false)
@@ -57,9 +72,16 @@ function VisitForm({ spotId, onLogged }: VisitFormProps) {
         />
       </div>
 
-      <button type="submit" className="primary" disabled={isSubmitting}>
-        {isSubmitting ? 'Saving…' : 'Save visit'}
-      </button>
+      <div className="form-actions">
+        <button type="submit" className="primary" disabled={isSubmitting}>
+          {isSubmitting ? 'Saving…' : isEditing ? 'Update visit' : 'Save visit'}
+        </button>
+        {onCancel && (
+          <button type="button" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   )
 }
