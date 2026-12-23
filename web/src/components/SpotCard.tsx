@@ -45,6 +45,15 @@ function SpotCard({
       <p className="coords">
         {spot.latitude.toFixed(4)}, {spot.longitude.toFixed(4)}
       </p>
+      {onViewDetails && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onViewDetails(spot)}
+            >
+              Details and visits
+            </button>
+      )} 
       {canModify && (
         <div className="card-actions">
           {onUpdated && (
@@ -61,16 +70,7 @@ function SpotCard({
             >
               {isDeleting ? 'Deleting…' : 'Delete'}
             </button>
-          )}
-          {onViewDetails && (
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => onViewDetails(spot)}
-            >
-              Details and visits
-            </button>
-          )}    
+          )}   
         </div>
       )}
     </article>
