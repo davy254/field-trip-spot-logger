@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { describeError } from '../api/errors'
 import { fetchSpotDetail } from '../api/spots'
 import { deleteVisit, fetchVisits } from '../api/visits'
-import { canDeleteVisit } from '../auth/permissions'
+import { canDeleteVisit, canEditVisit } from '../auth/permissions'
 import { useAuth } from '../auth/useAuth'
 import type { SpotDetail, Visit } from '../types'
 import { StarDisplay } from './StarRating'
@@ -29,6 +29,8 @@ function SpotDetailsDialog({ spotId, onClose }: SpotDetailsDialogProps) {
   const [reloadKey, setReloadKey] = useState(0)
   const [actionError, setActionError] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [editingVisitId, setEditingVisitId] = useState<number | null>(null)
+
 
   useEffect(() => {
     const controller = new AbortController()
@@ -143,14 +145,13 @@ function SpotDetailsDialog({ spotId, onClose }: SpotDetailsDialogProps) {
             {user && !myVisit && (
               <>
                 <h3>Log your visit</h3>
-                <VisitForm spotId={spotId} onLogged={reload} />
+                <VisitForm spotId={spotId} onSaved={reload} />
               </>
             )}
 
             {user && myVisit && (
               <p className="muted">
-                You have logged a visit here. Delete it below if you want to log
-                it again.
+                You have logged a visit here.You can edit or delete it below.
               </p>
             )}
 
@@ -168,23 +169,49 @@ function SpotDetailsDialog({ spotId, onClose }: SpotDetailsDialogProps) {
               <ul className="visit-list">
                 {data.visits.map((visit) => (
                   <li key={visit.id} className="visit-item">
-                    <div className="visit-meta">
-                      <strong>{visit.user.name}</strong>
-                      <StarDisplay rating={visit.rating} />
-                      <span>{formatDate(visit.visitedAt)}</span>
-                    </div>
-                    {visit.note && <p className="visit-note">{visit.note}</p>}
-                    {canDeleteVisit(user, visit) && (
-                      <button
-                        type="button"
-                        className="danger"
-                        disabled={deletingId === visit.id}
-                        onClick={() => handleDeleteVisit(visit)}
-                      >
-                        {deletingId === visit.id ? 'Deleting…' : 'Delete'}
-                      </button>
-                    )}
-                  </li>
+                      {editingVisitId === visit.id ? (
+                        <VisitForm
+                          spotId={spotId}
+                          visit={visit}
+                          onCancel={() => setEditingVisitId(null)}
+                          onSaved={() => {
+                            setEditingVisitId(null)
+                            reload()
+                          }}
+                        />
+                      ) : (
+                        <>
+                          <div className="visit-meta">
+                            <strong>{visit.user.name}</strong>
+                            <StarDisplay rating={visit.rating} />
+                            <span>{formatDate(visit.visitedAt)}</span>
+                          </div>
+                          {visit.note && <p className="visit-note">{visit.note}</p>}
+                          {(canEditVisit(user, visit) || canDeleteVisit(user, visit)) && (
+                            <div className="card-actions">
+                              {canEditVisit(user, visit) && (
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingVisitId(visit.id)}
+                                >
+                                  Edit
+                                </button>
+                              )}
+                              {canDeleteVisit(user, visit) && (
+                                <button
+                                  type="button"
+                                  className="danger"
+                                  disabled={deletingId === visit.id}
+                                  onClick={() => handleDeleteVisit(visit)}
+                                >
+                                  {deletingId === visit.id ? 'Deleting…' : 'Delete'}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </li>
                 ))}
               </ul>
             )}

@@ -3,7 +3,7 @@ import { apiGet, request } from './client'
 
 export interface NewVisit {
   rating: number
-  note?: string
+  note?: string | null
 }
 
 export function fetchVisits(spotId: number, signal?: AbortSignal) {
@@ -19,4 +19,11 @@ export function createVisit(spotId: number, input: NewVisit) {
 
 export function deleteVisit(id: number) {
   return request<VisitRecord>(`/visits/${id}`, { method: 'DELETE' })
+}
+
+export function updateVisit(id: number, input: Partial<NewVisit>) {
+  return request<VisitRecord>(`/visits/${id}`, {
+    method: 'PATCH',
+    body: input,
+  })
 }

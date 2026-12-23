@@ -341,4 +341,4 @@ Logged-in users get an **Add a spot** button. The form can fill in coordinates f
 
 ### Spot details and visits
 
-Each spot card has a **Details and visits** button that opens a dialog with the average rating, visit count and every visit. Logged-in users can rate a spot once with 1 to 5 stars and an optional note. A visit can be deleted by its owner or an admin. Only the owner can edit it.
+Each spot card has a **Details and visits** button that opens a dialog with the average rating, visit count and every visit. Logged-in users can rate a spot once with 1 to 5 stars and an optional note, and edit their rating or note later. A visit can be deleted by its owner or an admin, while only the owner can edit it.
