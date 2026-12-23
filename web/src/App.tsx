@@ -11,6 +11,7 @@ import SpotCard from './components/SpotCard'
 import SpotFilters from './components/SpotFilters'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
 import type { AuthMode, Category, PaginatedResponse, Spot } from './types'
+import SpotDetailsDialog from './components/SpotDetailsDialog'
 
 const PAGE_SIZE = 9
 
@@ -47,6 +48,8 @@ function App() {
 
   const spots = lastData?.data ?? []
   const meta = lastData?.meta ?? null
+
+  const [selectedSpotId, setSelectedSpotId] = useState<number | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -223,6 +226,8 @@ function App() {
                   isDeleting={deletingId === spot.id}
                   onUpdated={handleSpotUpdated}
                   onDelete={handleDeleteSpot}
+                  onViewDetails={(s) => setSelectedSpotId(s.id)}
+
                 />
                 ))}
             </div>
@@ -234,6 +239,15 @@ function App() {
             onPageChange={setPage}
           />
         </>
+        
+      )}
+
+      {selectedSpotId !== null && (
+        <SpotDetailsDialog
+          key={selectedSpotId}
+          spotId={selectedSpotId}
+          onClose={() => setSelectedSpotId(null)}
+        />
       )}
     </main>
   )

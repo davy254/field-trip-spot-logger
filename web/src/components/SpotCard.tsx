@@ -9,6 +9,7 @@ interface SpotCardProps {
   isDeleting?: boolean
   onUpdated?: (spot: Spot) => void
   onDelete?: (spot: Spot) => void
+  onViewDetails?: (spot: Spot) => void
 }
 
 function SpotCard({
@@ -18,6 +19,7 @@ function SpotCard({
   isDeleting = false,
   onUpdated,
   onDelete,
+  onViewDetails,
 }: SpotCardProps) {
   const [isEditing, setIsEditing] = useState(false)
 
@@ -43,6 +45,15 @@ function SpotCard({
       <p className="coords">
         {spot.latitude.toFixed(4)}, {spot.longitude.toFixed(4)}
       </p>
+      {onViewDetails && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onViewDetails(spot)}
+            >
+              Details and visits
+            </button>
+      )} 
       {canModify && (
         <div className="card-actions">
           {onUpdated && (
@@ -59,7 +70,7 @@ function SpotCard({
             >
               {isDeleting ? 'Deleting…' : 'Delete'}
             </button>
-          )}
+          )}   
         </div>
       )}
     </article>
