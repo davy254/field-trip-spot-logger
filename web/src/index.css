@@ -497,3 +497,32 @@ body {
   background: #fff;
   cursor: pointer;
 }
+
+.map-section {
+  margin: 1rem 0 1.5rem;
+}
+
+.spots-map {
+  height: 420px;
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  /* Creates a stacking context so Leaflet's controls stay behind the details dialog */
+  position: relative;
+  z-index: 0;
+}
+
+.map-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: #52606d;
+}
+
+.spots-map .leaflet-popup-content button {
+  font: inherit;
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #bcccdc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
