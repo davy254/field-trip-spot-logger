@@ -111,6 +111,12 @@ function App() {
     reload()
   }
 
+  function handleSpotUpdated(spot: Spot) {
+  setActionError(null)
+  setNotice(`Updated “${spot.name}”.`)
+  reload()
+}
+
   async function handleDeleteSpot(spot: Spot) {
     const confirmed = window.confirm(
       `Delete “${spot.name}”? Its visits will be deleted too.`,
@@ -212,11 +218,13 @@ function App() {
                 <SpotCard
                   key={spot.id}
                   spot={spot}
-                  canDelete={canModifySpot(user, spot)}
+                  categories={categories}
+                  canModify={canModifySpot(user, spot)}
                   isDeleting={deletingId === spot.id}
+                  onUpdated={handleSpotUpdated}
                   onDelete={handleDeleteSpot}
                 />
-              ))}
+                ))}
             </div>
           )}
 

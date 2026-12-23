@@ -22,7 +22,7 @@ function AddSpotSection({ categories, onCreated }: AddSpotSectionProps) {
     <SpotForm
       categories={categories}
       onCancel={() => setIsOpen(false)}
-      onCreated={(spot) => {
+      onSaved={(spot) => {
         setIsOpen(false)
         onCreated(spot)
       }}

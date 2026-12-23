@@ -37,3 +37,7 @@ export function createSpot(input: NewSpot) {
 export function deleteSpot(id: number) {
   return request<Spot>(`/spots/${id}`, { method: 'DELETE' })
 }
+
+export function updateSpot(id: number, input: Partial<NewSpot>) {
+  return request<Spot>(`/spots/${id}`, { method: 'PATCH', body: input })
+}

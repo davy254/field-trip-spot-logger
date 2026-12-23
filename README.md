@@ -335,6 +335,6 @@ After seeding the database you can log in with the seeded accounts (`explorer@sp
 
 The access token is stored in `localStorage` so the session survives a refresh, and it is sent as `Authorization: Bearer <token>` on every request. Tokens expire after 1 hour, after which the app logs the user out automatically. `localStorage` is readable by any script on the page, which is an accepted trade-off for this project; avoid adding untrusted scripts.
 
-### Adding and deleting spots
+### Adding, editing and deleting spots
 
-Logged-in users get an **Add a spot** button. The form can fill in coordinates from the browser's location (the browser asks permission, and this works on `localhost` and HTTPS only). A spot can be deleted by its creator or by an admin. The UI hides the Delete button from everyone else, but the API enforces the rule regardless.
+Logged-in users get an **Add a spot** button. The form can fill in coordinates from the browser's location (the browser asks permission, and this works on `localhost` and HTTPS only).A spot can be edited or deleted by its creator or by an admin. The UI hides the **Edit** and **Delete** buttons from everyone else, but the API enforces the rule regardless.
