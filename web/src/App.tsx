@@ -213,6 +213,7 @@ function App() {
       <section className="map-section" aria-label="Map of matching spots">
         <SpotsMap
           spots={mapData.spots}
+          categories={categories}
           onViewDetails={(spot) => setSelectedSpotId(spot.id)}
           isPicking={Boolean(user) && isPickingLocation}
           pickedLocation={user ? pickedLocation : null}

@@ -342,3 +342,9 @@ Logged-in users get an **Add a spot** button. Coordinates can be entered manuall
 ### Spot details and visits
 
 Each spot card has a **Details and visits** button that opens a dialog with the average rating, visit count and every visit. Logged-in users can rate a spot once with 1 to 5 stars and an optional note, and edit their rating or note later. A visit can be deleted by its owner or an admin, while only the owner can edit it.
+
+### Map
+
+The map above the list shows every spot that matches the current search and category filter (up to the API limit of 100), and zooms to fit them. Markers are color-coded by category with a matching legend in the bottom-left corner, and clicking a marker opens a popup with a button to the spot's details.
+
+Tiles come from OpenStreetMap, which requires visible attribution and limits heavy use. For a production deployment, switch the tile URL in `SpotsMap.tsx` to a provider whose terms fit your traffic.
