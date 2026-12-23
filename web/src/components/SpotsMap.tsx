@@ -1,13 +1,25 @@
 import { latLngBounds } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect } from 'react'
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
+import {
+  MapContainer,
+  Marker,
+  Popup,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet'
 import { spotIcon } from '../map/markerIcon'
 import type { Spot } from '../types'
 
 // Roughly the centre of Kenya, used until markers arrive
 const DEFAULT_CENTER: [number, number] = [0.3, 37.9]
 const DEFAULT_ZOOM = 6
+
+export interface PickedCoords {
+  lat: number
+  lng: number
+}
 
 function FitToSpots({ spots }: { spots: Spot[] }) {
   const map = useMap()
@@ -18,21 +30,46 @@ function FitToSpots({ spots }: { spots: Spot[] }) {
     const bounds = latLngBounds(
       spots.map((spot) => [spot.latitude, spot.longitude] as [number, number]),
     )
-    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 })
+    map.fitBounds(bounds, { padding:[40, 40], maxZoom: 12 })
   }, [spots, map])
 
+  return null
+}
+
+function LocationPicker({
+  isPicking,
+  onPick,
+}: {
+  isPicking: boolean
+  onPick: (coords: PickedCoords) => void
+}) {
+  useMapEvents({
+    click(event) {
+      if (!isPicking) return
+      onPick({ lat: event.latlng.lat, lng: event.latlng.lng })
+    },
+  })
   return null
 }
 
 interface SpotsMapProps {
   spots: Spot[]
   onViewDetails: (spot: Spot) => void
+  isPicking?: boolean
+  pickedLocation?: PickedCoords | null
+  onPickLocation?: (coords: PickedCoords) => void
 }
 
-function SpotsMap({ spots, onViewDetails }: SpotsMapProps) {
+function SpotsMap({
+  spots,
+  onViewDetails,
+  isPicking = false,
+  pickedLocation = null,
+  onPickLocation,
+}: SpotsMapProps) {
   return (
     <MapContainer
-      className="spots-map"
+      className={`spots-map${isPicking ? ' is-picking' : ''}`}
       center={DEFAULT_CENTER}
       zoom={DEFAULT_ZOOM}
       scrollWheelZoom={false}
@@ -43,6 +80,18 @@ function SpotsMap({ spots, onViewDetails }: SpotsMapProps) {
       />
 
       <FitToSpots spots={spots} />
+
+      {onPickLocation && (
+        <LocationPicker isPicking={isPicking} onPick={onPickLocation} />
+      )}
+
+      {pickedLocation && (
+        <Marker
+          position={[pickedLocation.lat, pickedLocation.lng]}
+          icon={spotIcon}
+          title="Selected location"
+        />
+      )}
 
       {spots.map((spot) => (
         <Marker

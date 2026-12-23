@@ -526,3 +526,11 @@ body {
   background: #fff;
   cursor: pointer;
 }
+
+.spots-map.is-picking { 
+  cursor: crosshair; 
+}
+
+.spots-map.is-picking {
+  cursor: crosshair;
+}

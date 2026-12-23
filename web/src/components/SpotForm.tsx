@@ -1,16 +1,20 @@
 import { useState, type FormEvent } from 'react'
 import { describeError } from '../api/errors'
 import { createSpot, updateSpot } from '../api/spots'
+import type { PickedCoords } from './SpotsMap'
 import type { Category, Spot } from '../types'
 
 interface SpotFormProps {
   categories: Category[]
   spot?: Spot
+  pickedLocation?: PickedCoords | null
+  isPickingLocation?: boolean
+  onTogglePickLocation?: () => void
   onSaved: (spot: Spot) => void
   onCancel: () => void
 }
 
-function SpotForm({ categories, spot, onSaved, onCancel }: SpotFormProps) {
+function SpotForm({ categories, spot,pickedLocation, isPickingLocation,onTogglePickLocation , onSaved, onCancel }: SpotFormProps) {
   const isEditing = spot !== undefined
 
   const [name, setName] = useState(spot?.name ?? '')
@@ -23,6 +27,15 @@ function SpotForm({ categories, spot, onSaved, onCancel }: SpotFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [locationMessage, setLocationMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [prevPicked, setPrevPicked] = useState<PickedCoords | null>(null)
+
+  if (pickedLocation && pickedLocation !== prevPicked) {
+    setPrevPicked(pickedLocation)
+    setLatitude(pickedLocation.lat.toFixed(6))
+    setLongitude(pickedLocation.lng.toFixed(6))
+    setLocationMessage(null)
+  }
+
 
   function handleUseLocation() {
     if (!navigator.geolocation) {
@@ -158,6 +171,20 @@ function SpotForm({ categories, spot, onSaved, onCancel }: SpotFormProps) {
         <button type="button" className="link-button" onClick={handleUseLocation}>
           Use my location
         </button>
+        {onTogglePickLocation && (
+          <>
+            {' · '}
+            <button
+              type="button"
+              className="link-button"
+              onClick={onTogglePickLocation}
+            >
+              {isPickingLocation
+                ? 'Cancel map pick (click a spot on the map)'
+                : 'Pick on map'}
+            </button>
+          </>
+        )}
         {locationMessage && <span> {locationMessage}</span>}
       </p>
 

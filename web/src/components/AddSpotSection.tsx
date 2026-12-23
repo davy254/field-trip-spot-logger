@@ -1,13 +1,25 @@
 import { useState } from 'react'
 import type { Category, Spot } from '../types'
 import SpotForm from './SpotForm'
+import type { PickedCoords } from './SpotsMap'
 
 interface AddSpotSectionProps {
   categories: Category[]
+  pickedLocation: PickedCoords | null
+  isPickingLocation: boolean
+  onTogglePickLocation: () => void
+  onResetPickLocation: () => void
   onCreated: (spot: Spot) => void
 }
 
-function AddSpotSection({ categories, onCreated }: AddSpotSectionProps) {
+function AddSpotSection({
+  categories,
+  pickedLocation,
+  isPickingLocation,
+  onTogglePickLocation,
+  onResetPickLocation,
+  onCreated,
+}: AddSpotSectionProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   if (!isOpen) {
@@ -21,9 +33,16 @@ function AddSpotSection({ categories, onCreated }: AddSpotSectionProps) {
   return (
     <SpotForm
       categories={categories}
-      onCancel={() => setIsOpen(false)}
+      pickedLocation={pickedLocation}
+      isPickingLocation={isPickingLocation}
+      onTogglePickLocation={onTogglePickLocation}
+      onCancel={() => {
+        setIsOpen(false)
+        onResetPickLocation()
+      }}
       onSaved={(spot) => {
         setIsOpen(false)
+        onResetPickLocation()
         onCreated(spot)
       }}
     />
