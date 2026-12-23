@@ -9,6 +9,7 @@ interface SpotCardProps {
   isDeleting?: boolean
   onUpdated?: (spot: Spot) => void
   onDelete?: (spot: Spot) => void
+  onViewDetails?: (spot: Spot) => void
 }
 
 function SpotCard({
@@ -18,6 +19,7 @@ function SpotCard({
   isDeleting = false,
   onUpdated,
   onDelete,
+  onViewDetails,
 }: SpotCardProps) {
   const [isEditing, setIsEditing] = useState(false)
 
@@ -60,6 +62,15 @@ function SpotCard({
               {isDeleting ? 'Deleting…' : 'Delete'}
             </button>
           )}
+          {onViewDetails && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onViewDetails(spot)}
+            >
+              Details and visits
+            </button>
+          )}    
         </div>
       )}
     </article>
