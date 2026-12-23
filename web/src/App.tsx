@@ -1,3 +1,5 @@
+import SpotsMap from './components/SpotsMap'
+import { useMapSpots } from './hooks/useMapSpots'
 import { useEffect, useState } from 'react'
 import { describeError } from './api/errors'
 import { deleteSpot, fetchCategories, fetchSpots } from './api/spots'
@@ -40,6 +42,8 @@ function App() {
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
 
   const requestKey = JSON.stringify([debouncedSearch, categoryId, page, attempt])
+
+  const mapData = useMapSpots(debouncedSearch, categoryId, attempt)
 
   const isFetching = outcome?.key !== requestKey
   const error = outcome?.key === requestKey ? outcome.error : null
@@ -194,6 +198,26 @@ function App() {
         categories={categories}
         onClear={handleClear}
       />
+
+      <section className="map-section" aria-label="Map of matching spots">
+        <SpotsMap
+          spots={mapData.spots}
+          onViewDetails={(spot) => setSelectedSpotId(spot.id)}
+        />
+
+        {mapData.error && (
+          <p className="form-error" role="alert">
+            Could not load map markers: {mapData.error}
+          </p>
+        )}
+
+        {!mapData.error && mapData.total > mapData.spots.length && (
+          <p className="map-note">
+            Showing the first {mapData.spots.length} of {mapData.total} matching
+            spots on the map. Narrow your search to see the rest.
+          </p>
+        )}
+      </section>
 
       {isInitialLoading && <p className="status">Loading spots…</p>}
 
