@@ -1,20 +1,25 @@
 import { useState, type FormEvent } from 'react'
 import { describeError } from '../api/errors'
-import { createSpot } from '../api/spots'
+import { createSpot, updateSpot } from '../api/spots'
 import type { Category, Spot } from '../types'
 
 interface SpotFormProps {
   categories: Category[]
-  onCreated: (spot: Spot) => void
+  spot?: Spot
+  onSaved: (spot: Spot) => void
   onCancel: () => void
 }
 
-function SpotForm({ categories, onCreated, onCancel }: SpotFormProps) {
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [latitude, setLatitude] = useState('')
-  const [longitude, setLongitude] = useState('')
-  const [categoryId, setCategoryId] = useState('')
+function SpotForm({ categories, spot, onSaved, onCancel }: SpotFormProps) {
+  const isEditing = spot !== undefined
+
+  const [name, setName] = useState(spot?.name ?? '')
+  const [description, setDescription] = useState(spot?.description ?? '')
+  const [latitude, setLatitude] = useState(spot ? String(spot.latitude) : '')
+  const [longitude, setLongitude] = useState(spot ? String(spot.longitude) : '')
+  const [categoryId, setCategoryId] = useState(
+    spot ? String(spot.category.id) : '',
+  )
   const [error, setError] = useState<string | null>(null)
   const [locationMessage, setLocationMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -52,16 +57,20 @@ function SpotForm({ categories, onCreated, onCancel }: SpotFormProps) {
       return
     }
 
+    const payload = {
+      name: name.trim(),
+      description: description.trim() || undefined,
+      latitude: lat,
+      longitude: lng,
+      categoryId: Number(categoryId),
+    }
+
     setIsSubmitting(true)
     try {
-      const spot = await createSpot({
-        name: name.trim(),
-        description: description.trim() || undefined,
-        latitude: lat,
-        longitude: lng,
-        categoryId: Number(categoryId),
-      })
-      onCreated(spot)
+      const saved = isEditing
+        ? await updateSpot(spot.id, payload)
+        : await createSpot(payload)
+      onSaved(saved)
     } catch (err) {
       setError(describeError(err))
       setIsSubmitting(false)
@@ -70,7 +79,7 @@ function SpotForm({ categories, onCreated, onCancel }: SpotFormProps) {
 
   return (
     <form className="panel" onSubmit={handleSubmit}>
-      <h2>Add a spot</h2>
+      <h2>{isEditing ? 'Edit spot' : 'Add a spot'}</h2>
 
       {error && (
         <p className="form-error" role="alert">
@@ -154,7 +163,7 @@ function SpotForm({ categories, onCreated, onCancel }: SpotFormProps) {
 
       <div className="form-actions">
         <button type="submit" className="primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Saving…' : 'Save spot'}
+          {isSubmitting ? 'Saving…' : isEditing ? 'Update spot' : 'Save spot'}
         </button>
         <button type="button" onClick={onCancel}>
           Cancel

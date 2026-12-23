@@ -253,6 +253,17 @@ body {
   cursor: pointer;
 }
 
+.field {
+  min-width: 0;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .field textarea,
 .field select {
   font: inherit;
@@ -278,18 +289,29 @@ body {
   color: #52606d;
 }
 
-.spot-card button.danger {
-  font: inherit;
+
+.card-actions {
+  display: flex;
+  gap: 0.5rem;
   margin-top: 0.5rem;
+}
+
+.card-actions button {
+  font: inherit;
   padding: 0.3rem 0.8rem;
-  border: 1px solid #c53030;
+  border: 1px solid #bcccdc;
   border-radius: 8px;
   background: #fff;
-  color: #c53030;
+  color: #334e68;
   cursor: pointer;
 }
 
-.spot-card button.danger:disabled {
+.card-actions button.danger {
+  border-color: #c53030;
+  color: #c53030;
+}
+
+.card-actions button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
