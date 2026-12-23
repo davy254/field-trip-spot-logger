@@ -337,3 +337,163 @@ body {
   text-decoration: underline;
   cursor: pointer;
 }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: rgba(15, 23, 42, 0.5);
+  overflow-y: auto;
+}
+
+.modal {
+  width: 100%;
+  max-width: 560px;
+  padding: 1.25rem 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal-header h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.modal-close {
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  border: none;
+  background: none;
+  color: #52606d;
+  cursor: pointer;
+}
+
+.modal h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.modal button {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #bcccdc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.modal button.primary {
+  background: #1b5e20;
+  border-color: #1b5e20;
+  color: #fff;
+}
+
+.modal button.primary:disabled,
+.modal button.danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal button.danger {
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-color: #c53030;
+  color: #c53030;
+}
+
+.modal button.modal-close {
+  padding: 0;
+  border: none;
+}
+
+.rating-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+.modal button.star {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: #bcccdc;
+}
+
+.modal button.star.filled {
+  color: #f59e0b;
+}
+
+.modal button.star:focus-visible {
+  outline: 2px solid #1b5e20;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.stars-static {
+  color: #f59e0b;
+  letter-spacing: 0.1em;
+}
+
+.visit-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit-item {
+  padding: 0.75rem 0;
+  border-top: 1px solid #e4e7eb;
+}
+
+.visit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: #52606d;
+}
+
+.visit-note {
+  margin: 0.25rem 0 0;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.spot-card button.secondary {
+  font: inherit;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #bcccdc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
