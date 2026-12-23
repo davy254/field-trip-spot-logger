@@ -37,3 +37,27 @@ export interface User {
 }
 
 export type AuthMode = 'login' | 'register'
+
+export interface SpotDetail extends Spot {
+  createdBy: { id: number; name: string }
+  averageRating: number | null
+  visitCount: number
+}
+
+export interface Visit {
+  id: number
+  rating: number
+  note: string | null
+  visitedAt: string
+  user: { id: number; name: string }
+}
+
+// What POST and DELETE /visits return: the raw row, without the nested user
+export interface VisitRecord {
+  id: number
+  rating: number
+  note: string | null
+  visitedAt: string
+  spotId: number
+  userId: number
+}

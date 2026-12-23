@@ -1,4 +1,4 @@
-import type { Category, PaginatedResponse, Spot } from '../types'
+import type { Category, PaginatedResponse, Spot, SpotDetail } from '../types'
 import { apiGet, request } from './client'
 
 export interface SpotQuery {
@@ -40,4 +40,8 @@ export function deleteSpot(id: number) {
 
 export function updateSpot(id: number, input: Partial<NewSpot>) {
   return request<Spot>(`/spots/${id}`, { method: 'PATCH', body: input })
+}
+
+export function fetchSpotDetail(id: number, signal?: AbortSignal) {
+  return apiGet<SpotDetail>(`/spots/${id}`, signal)
 }
