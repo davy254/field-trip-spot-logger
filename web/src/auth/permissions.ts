@@ -9,3 +9,8 @@ export function canModifySpot(user: User | null, spot: Spot): boolean {
 export function canDeleteVisit(user: User | null, visit: Visit): boolean {
   return user !== null && (user.role === 'ADMIN' || visit.user.id === user.id)
 }
+
+// Mirrors the server: only the owner may edit a visit (not even an ADMIN)
+export function canEditVisit(user: User | null, visit: Visit): boolean {
+  return user !== null && visit.user.id === user.id
+}
