@@ -348,3 +348,21 @@ Each spot card has a **Details and visits** button that opens a dialog with the 
 The map above the list shows every spot that matches the current search and category filter (up to the API limit of 100), and zooms to fit them. Markers are color-coded by category with a matching legend in the bottom-left corner, and clicking a marker opens a popup with a button to the spot's details.
 
 Tiles come from OpenStreetMap, which requires visible attribution and limits heavy use. For a production deployment, switch the tile URL in `SpotsMap.tsx` to a provider whose terms fit your traffic.
+
+## Running the tests
+
+```bash
+cd api
+npm test            # unit tests (Jest)
+npm run test:cov    # with a coverage report
+```
+
+The API unit tests mock Prisma, so they run without a database. They verify business rules (ownership, 404, 409, pagination). Use the Postman collection to check the full stack against a real database.
+
+```bash
+cd web
+npm test            # unit tests (Vitest and Testing Library), runs once
+npm run test:watch  # re-runs affected tests as you save
+```
+
+The web tests run in a simulated browser (jsdom) and never call the real API.
