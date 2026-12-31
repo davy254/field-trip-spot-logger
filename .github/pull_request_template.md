@@ -14,3 +14,4 @@ Closes #
 - [ ] No secrets, `.env` files or generated code committed
 - [ ] README or docs updated if behaviour or setup changed
 - [ ] I reviewed my own diff on the "Files changed" tab
+- [ ] Tests added or updated for any changed behaviour or rule

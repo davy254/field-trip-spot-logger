@@ -28,3 +28,5 @@ Use the imperative mood, lowercase, no trailing period, under about 72 character
 ## Staying up to date
 If `main` moves while you work:
 `git switch main && git pull && git switch <your-branch> && git merge main`
+
+- Behaviour changes come with tests. Bug fixes start with a test that fails.
